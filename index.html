@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Chia Nhóm Ngẫu Nhiên</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #FFDEE9 0%, #B5FFFC 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding-top: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+            position: relative;
+        }
+
+        .box {
+            background: linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.2em;
+            color: #333;
+            font-weight: bold;
+            transition: transform 0.3s, opacity 0.5s;
+            position: relative;
+        }
+
+        .box.fade-out {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        .box:hover {
+            transform: scale(1.05);
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 10px 20px;
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: linear-gradient(45deg, #ff9a9e 0%, #fad0c4 100%);
+            color: #333;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(45deg, #a1c4fd 0%, #c2e9fb 100%);
+        }
+
+        .flying {
+            position: absolute;
+            z-index: 1000;
+            transition: all 1s ease-in-out;
+            pointer-events: none;
+            background: linear-gradient(120deg, #f6d365 0%, #fda085 100%);
+            padding: 10px;
+            border-radius: 10px;
+            color: #333;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        #result {
+            margin-top: 30px;
+            width: 90%;
+            max-width: 700px;
+        }
+
+        .pair {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f0f8ff;
+            padding: 10px 15px;
+            margin-top: 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .pair span {
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🎲 Giao Nhiệm Vụ Ngẫu Nhiên 🎲</h1>
+    <div class="container" id="mainContainer">
+        <div id="groups">
+            <h3>Nhóm</h3>
+            <div class="box" id="group1">Nhóm 1</div>
+            <div class="box" id="group2">Nhóm 2</div>
+            <div class="box" id="group3">Nhóm 3</div>
+            <div class="box" id="group4">Nhóm 4</div>
+        </div>
+        <div id="tasks">
+            <h3>Tình huống</h3>
+            <div class="box" data-text="Tình huống 1">Tình huống 1</div>
+            <div class="box" data-text="Tình huống 2">Tình huống 2</div>
+            <div class="box" data-text="Tình huống 3">Tình huống 3</div>
+            <div class="box" data-text="Tình huống 4">Tình huống 4</div>
+        </div>
+    </div>
+    <button onclick="assignTasks()">🚀 Giao nhiệm vụ</button>
+    <div id="result"></div>
+
+    <script>
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function assignTasks() {
+            const groups = ['group1', 'group2', 'group3', 'group4'];
+            const taskContainer = document.getElementById('tasks');
+            const taskBoxes = Array.from(taskContainer.querySelectorAll('.box'));
+
+            // Trộn ngẫu nhiên các box và thay đổi thứ tự DOM để phần hiển thị trên khớp với phần kết quả dưới
+            const shuffledBoxes = shuffleArray([...taskBoxes]);
+            shuffledBoxes.forEach(box => taskContainer.appendChild(box));
+
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<h3>Kết quả phân công:</h3>';
+
+            groups.forEach((groupId, index) => {
+                const groupEl = document.getElementById(groupId);
+                const selectedBox = shuffledBoxes[index];
+                const taskText = selectedBox.getAttribute('data-text');
+
+                // Tạo hiệu ứng bay
+                const flyingEl = document.createElement('div');
+                flyingEl.className = 'flying';
+                flyingEl.innerText = taskText;
+                document.body.appendChild(flyingEl);
+
+                const startRect = selectedBox.getBoundingClientRect();
+                flyingEl.style.left = `${startRect.left}px`;
+                flyingEl.style.top = `${startRect.top}px`;
+
+                const endRect = groupEl.getBoundingClientRect();
+                getComputedStyle(flyingEl).left;
+
+                flyingEl.style.left = `${endRect.left + 20}px`;
+                flyingEl.style.top = `${endRect.top + 10}px`;
+
+                selectedBox.classList.add('fade-out');
+
+                setTimeout(() => {
+                    flyingEl.remove();
+                    selectedBox.classList.remove('fade-out');
+                    selectedBox.innerText = selectedBox.getAttribute('data-text');
+
+                    const pairDiv = document.createElement('div');
+                    pairDiv.className = 'pair';
+                    pairDiv.innerHTML = `<span>${groupEl.innerText}</span> 👉 <span>${taskText}</span>`;
+                    resultDiv.appendChild(pairDiv);
+                }, 1000);
+            });
+        }
+    </script>
+</body>
+
+</html>
